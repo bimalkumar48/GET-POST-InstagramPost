@@ -1,0 +1,156 @@
+<!-- submit.html -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Submit Post</title>
+
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #000;
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        color: #fff;
+      }
+
+      #postForm {
+        background-color: #121212;
+        padding: 30px;
+        border-radius: 12px;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 0 8px rgba(255, 255, 255, 0.05);
+        text-align: center;
+      }
+
+      #postForm h2 {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 28px;
+        margin-bottom: 25px;
+        font-weight: normal;
+      }
+
+      #postForm label {
+        display: block;
+        text-align: left;
+        font-weight: 500;
+        margin-bottom: 5px;
+        font-size: 14px;
+      }
+
+      #postForm input[type="text"],
+      #postForm input[type="file"] {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 18px;
+        border: none;
+        border-radius: 5px;
+        background-color: #262626;
+        color: #fff;
+      }
+
+      #postForm input::placeholder {
+        color: #aaa;
+      }
+
+      #postForm button[type="submit"],
+      #postForm button[type="search"] {
+        width: 100%;
+        padding: 12px;
+        font-size: 15px;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+      }
+
+      #postForm button[type="submit"] {
+        background-color: #405de6;
+        color: white;
+        margin-bottom: 10px;
+      }
+
+      #postForm button[type="submit"]:hover {
+        background-color: #314dc0;
+      }
+
+      #postForm button[type="search"] {
+        background-color: transparent;
+        color: #aaa;
+        text-decoration: underline;
+      }
+
+      #postForm button[type="search"]:hover {
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <form id="postForm" enctype="multipart/form-data">
+      <h2>Submit Post</h2>
+      <input type="text" id="name" required placeholder="Name" />
+      <input type="text" id="id" required placeholder="ID" />
+      <input type="text" id="description" required placeholder="Description" />
+      <input type="file" id="myfile" required />
+      <br /><br />
+      <button type="submit">Submit</button>
+      <button onclick="window.location.href='./search.html'" type="search">
+        Search
+      </button>
+    </form>
+
+    <script>
+      document
+        .getElementById("postForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const name = document.getElementById("name").value.trim();
+          const id = document.getElementById("id").value.trim();
+          const description = document.getElementById("description").value;
+          const myfile = document.getElementById("myfile").files[0];
+
+          const nameRegex = /^[A-Za-z\s]+$/;
+          const idRegex = /^\d+$/;
+
+          // Validation checks
+          if (!nameRegex.test(name)) {
+            alert("Name must contain only alphabets and spaces.");
+            return;
+          }
+
+          if (!idRegex.test(id)) {
+            alert("ID must contain only numbers.");
+            return;
+          }
+
+          const formData = new FormData();
+          formData.append("name", name);
+          formData.append("id", id);
+          formData.append("description", description);
+          formData.append("myfile", myfile);
+
+          try {
+            const response = await fetch("api/index.php", {
+              method: "POST",
+              body: formData,
+            });
+
+            const result = await response.json();
+            alert(result.message);
+            document.getElementById("postForm").reset();
+            document.getElementById("myfile").value = "";
+          } catch (error) {
+            alert("Error submitting the form. Please try again.");
+            console.error(error);
+          }
+        });
+    </script>
+  </body>
+</html>
